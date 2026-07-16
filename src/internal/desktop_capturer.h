@@ -44,6 +44,13 @@ class ScreenCapturerTrackSource : public webrtc::VideoTrackSource {
   virtual ~ScreenCapturerTrackSource() { capturer_->Stop(); }
 
  private:
+  // Screen capture must be encoded with screen-content tuning, not the
+  // camera defaults webrtc::VideoTrackSource inherits (is_screencast()=false,
+  // needs_denoising()=nullopt) — otherwise desktop shares get motion-smoothing,
+  // denoising, and resolution-drop degradation instead of sharp text.
+  bool is_screencast() const override { return true; }
+  std::optional<bool> needs_denoising() const override { return false; }
+
   webrtc::VideoSourceInterface<webrtc::VideoFrame>* source() override {
     return static_cast<RTCDesktopCapturerImpl*>(capturer_.get());
   }
